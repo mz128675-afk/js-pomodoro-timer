@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomodoro Timer — 25/5 Focus &amp; Break Cycles</title>
+  <meta name="description" content="A Pomodoro timer built with plain HTML, CSS and JavaScript: 25-minute focus sessions, 5-minute short breaks, a 15-minute long break after 4 sessions, custom settings, a session counter and today's history — all saved in your browser." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <h1>Pomodoro <span>Timer</span></h1>
+      <p>Focus for 25 minutes, rest for 5 — and take a longer break after 4 sessions.</p>
+    </header>
+
+    <section class="card timer-card" id="timer-card">
+      <div class="card-body">
+        <div class="mode-tabs" role="group" aria-label="Timer mode">
+          <button type="button" class="mode-tab active" id="tab-focus" data-mode="focus">Focus · 25m</button>
+          <button type="button" class="mode-tab" id="tab-short" data-mode="short">Short break · 5m</button>
+          <button type="button" class="mode-tab" id="tab-long" data-mode="long">Long break · 15m</button>
+        </div>
+
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 260 260" aria-hidden="true">
+            <circle class="ring-track" cx="130" cy="130" r="118" />
+            <circle class="ring-progress" id="ring-progress" cx="130" cy="130" r="118" />
+          </svg>
+          <div class="ring-centre">
+            <span class="status-pill" id="status-pill">Ready</span>
+            <div class="clock" id="clock" role="timer" aria-label="Time remaining">25:00</div>
+            <div class="mode-label" id="mode-label">Focus session</div>
+            <div class="percent" id="percent">0% done</div>
+          </div>
+        </div>
+
+        <div class="cycle" aria-label="Sessions in this cycle">
+          <span class="cycle-text" id="cycle-text">Session 1 of 4 in this cycle</span>
+          <span class="dots" id="cycle-dots"></span>
+        </div>
+
+        <label class="task-label" for="task-input">What are you focusing on?
+          <input type="text" id="task-input" maxlength="80" placeholder="e.g. Operating Systems notes" autocomplete="off" />
+        </label>
+
+        <div class="controls">
+          <button type="button" class="btn btn-primary btn-big" id="start-pause-btn">Start focus</button>
+          <button type="button" class="btn" id="reset-btn">Reset</button>
+          <button type="button" class="btn" id="skip-btn">Skip to break</button>
+        </div>
+
+        <p class="status" id="status" aria-live="polite">Press Start when you are ready. Your settings and today's sessions are saved in this browser.</p>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Today's totals">
+      <div class="stat"><span class="stat-value" id="stat-sessions">0</span><span class="stat-label">Focus sessions today</span></div>
+      <div class="stat"><span class="stat-value" id="stat-focus-time">0 min</span><span class="stat-label">Focus time today</span></div>
+      <div class="stat"><span class="stat-value" id="stat-cycles">0</span><span class="stat-label">Full cycles today</span></div>
+      <div class="stat"><span class="stat-value" id="stat-next">Short break</span><span class="stat-label">Up next after this</span></div>
+    </section>
+
+    <section class="card">
+      <div class="card-body">
+        <h2>Settings</h2>
+        <div class="presets" role="group" aria-label="Presets">
+          <button type="button" class="btn btn-small preset" data-preset="classic">Classic · 25/5/15</button>
+          <button type="button" class="btn btn-small preset" data-preset="deep">Deep work · 50/10/20</button>
+          <button type="button" class="btn btn-small preset" data-preset="sprint">Short sprints · 15/3/10</button>
+        </div>
+        <form id="settings-form" novalidate>
+          <div class="settings-grid">
+            <label>Focus (minutes)
+              <input type="number" id="set-focus" min="1" max="90" step="1" value="25" />
+            </label>
+            <label>Short break (minutes)
+              <input type="number" id="set-short" min="1" max="30" step="1" value="5" />
+            </label>
+            <label>Long break (minutes)
+              <input type="number" id="set-long" min="5" max="60" step="1" value="15" />
+            </label>
+            <label>Sessions before long break
+              <input type="number" id="set-sessions" min="2" max="8" step="1" value="4" />
+            </label>
+          </div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="set-auto" /> Auto-start the next session</label>
+            <label class="toggle"><input type="checkbox" id="set-sound" checked /> Play a sound when a session ends</label>
+          </div>
+          <p class="error" id="settings-error" aria-live="polite"></p>
+          <div class="controls controls-left">
+            <button type="submit" class="btn btn-primary" id="apply-settings-btn">Apply settings</button>
+            <button type="button" class="btn" id="test-sound-btn">Test sound</button>
+          </div>
+          <p class="hint">Applying settings restarts the current timer at its full length. Focus 1–90 min, short break 1–30, long break 5–60, sessions 2–8.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-body">
+        <h2>Today's history</h2>
+        <p class="hint" id="history-empty">Nothing finished yet today. Completed focus sessions and breaks will appear here.</p>
+        <ul class="history" id="history-list"></ul>
+        <div class="controls controls-left">
+          <button type="button" class="btn btn-danger" id="clear-history-btn" disabled>Clear today's history</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-body">
+        <h2>How the Pomodoro cycle works</h2>
+        <ul class="howto">
+          <li><strong>Focus</strong> on one task until the timer ends — no phone, no switching.</li>
+          <li>Take the <strong>short break</strong>: stand up, drink water, look away from the screen.</li>
+          <li>After <strong>4 focus sessions</strong> you earn the <strong>long break</strong>, then a fresh cycle starts.</li>
+          <li><strong>Keyboard:</strong> <strong>Space</strong> starts/pauses, <strong>R</strong> resets, <strong>S</strong> skips to the next session (skipping a focus session does not count it as done).</li>
+          <li>The countdown is worked out from the real clock, so pausing, switching tabs or a slow browser never makes it drift. Settings, your task, today's totals and history are <strong>saved in your browser</strong> and reset on a new day.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="footer">Built with HTML, CSS &amp; JavaScript by Mirza Zubair — no libraries, no API.</footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
